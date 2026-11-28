@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="A personal NHL dashboard tracking Seattle Kraken and Detroit Red Wings playoff interests across every game.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>My Stanley Cup Tracker</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="My Stanley Cup Tracker home">
+        <span class="brand-mark">SC</span>
+        <span class="brand-copy"><strong>STANLEY CUP</strong><small>TRACKER</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="season-pill">2026–27 SEASON</span>
+        <button class="icon-button" id="refreshBtn" aria-label="Refresh data" title="Refresh data"><span class="refresh-glyph">↻</span></button>
+        <button class="install-button" id="installBtn" hidden>Install app</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-heading">
+          <div>
+            <p class="eyebrow">YOUR TWO-TEAM PLAYOFF WATCH</p>
+            <h1>One league.<br><span>Two teams.</span></h1>
+            <p class="hero-sub">Every game matters. Know who to root for.</p>
+          </div>
+          <div class="live-indicator"><i></i><span id="dataStatus">CONNECTING TO NHL DATA</span></div>
+        </div>
+        <div class="team-panels">
+          <article class="team-panel kraken-panel">
+            <div class="team-panel-top"><span class="team-label">WESTERN CONFERENCE</span><span class="team-dot teal-dot"></span></div>
+            <div class="team-identity">
+              <img src="https://assets.nhle.com/logos/nhl/svg/SEA_light.svg" alt="Seattle Kraken logo" onerror="this.style.display='none'">
+              <div><h2>SEATTLE <b>KRAKEN</b></h2><p id="seaRecord">Loading record…</p></div>
+            </div>
+            <div class="team-stats">
+              <div><strong id="seaRank">—</strong><span>Conference rank</span></div>
+              <div><strong id="seaPoints">—</strong><span>Points</span></div>
+              <div><strong id="seaPlayoff">—</strong><span>Playoff position</span></div>
+            </div>
+            <div class="team-progress"><span id="seaProgress"></span></div>
+          </article>
+          <article class="team-panel wings-panel">
+            <div class="team-panel-top"><span class="team-label">EASTERN CONFERENCE</span><span class="team-dot red-dot"></span></div>
+            <div class="team-identity">
+              <img src="https://assets.nhle.com/logos/nhl/svg/DET_light.svg" alt="Detroit Red Wings logo" onerror="this.style.display='none'">
+              <div><h2>DETROIT <b>RED WINGS</b></h2><p id="detRecord">Loading record…</p></div>
+            </div>
+            <div class="team-stats">
+              <div><strong id="detRank">—</strong><span>Conference rank</span></div>
+              <div><strong id="detPoints">—</strong><span>Points</span></div>
+              <div><strong id="detPlayoff">—</strong><span>Playoff position</span></div>
+            </div>
+            <div class="team-progress"><span id="detProgress"></span></div>
+          </article>
+        </div>
+      </section>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-tab active" data-view="games"><span>▦</span> Games</button>
+        <button class="nav-tab" data-view="standings"><span>▤</span> Standings</button>
+        <button class="nav-tab" data-view="playoff"><span>◈</span> Playoff picture</button>
+        <button class="nav-tab" data-view="about"><span>ⓘ</span> How it works</button>
+      </nav>
+
+      <section class="view active" id="view-games">
+        <div class="section-heading schedule-heading">
+          <div><p class="eyebrow">THE WHOLE NHL</p><h2>Game center</h2><p class="section-sub">Every matchup, with a separate rooting recommendation for each team.</p></div>
+          <div class="schedule-tools"><button class="date-arrow" id="prevWeek" aria-label="Previous week">‹</button><input type="date" id="datePicker" aria-label="Choose schedule date"><button class="date-arrow" id="nextWeek" aria-label="Next week">›</button></div>
+        </div>
+        <div class="legend-bar">
+          <div class="legend-item"><span class="legend-swatch detroit-swatch"></span><strong>Detroit</strong><small>Rooting interest</small></div>
+          <div class="legend-item"><span class="legend-swatch seattle-swatch"></span><strong>Seattle</strong><small>Rooting interest</small></div>
+          <div class="legend-key"><span class="mini-pill want-win">WIN</span> = root for them <span class="mini-pill want-lose">LOSE</span> = root against them</div>
+        </div>
+        <div class="day-strip" id="dayStrip" aria-label="Schedule days"></div>
+        <div class="schedule-summary" id="scheduleSummary">Loading NHL schedule…</div>
+        <div class="games-list" id="gamesList">
+          <div class="loading-card"><div class="spinner"></div><span>Loading every NHL matchup…</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-standings">
+        <div class="section-heading"><div><p class="eyebrow">ALL 32 CLUBS</p><h2>Conference standings</h2><p class="section-sub">Live points table, including the division and wild-card races.</p></div></div>
+        <div class="standings-grid" id="standingsGrid"><div class="loading-card"><div class="spinner"></div><span>Loading standings…</span></div></div>
+      </section>
+
+      <section class="view" id="view-playoff">
+        <div class="section-heading"><div><p class="eyebrow">THE ROAD TO THE CUP</p><h2>Playoff picture</h2><p class="section-sub">A snapshot of the current division and wild-card races.</p></div></div>
+        <div class="playoff-grid" id="playoffGrid"><div class="loading-card"><div class="spinner"></div><span>Calculating playoff races…</span></div></div>
+        <div class="note-card"><strong>Playoff format</strong><p>Each conference sends eight teams: the top three in each division, plus two wild cards. The race view uses that structure; projected positions are estimates, not official NHL predictions.</p></div>
+      </section>
+
+      <section class="view" id="view-about">
+        <div class="section-heading"><div><p class="eyebrow">TRANSPARENT BY DESIGN</p><h2>How it works</h2><p class="section-sub">What each recommendation means, and how the tracker decides.</p></div></div>
+        <div class="method-grid">
+          <article class="method-card"><span class="method-icon teal-icon">S</span><h3>Seattle's column</h3><p>Shows which result is better for the Kraken's Western Conference playoff race.</p></article>
+          <article class="method-card"><span class="method-icon red-icon">D</span><h3>Detroit's column</h3><p>Shows which result is better for the Red Wings' Eastern Conference playoff race.</p></article>
+          <article class="method-card"><span class="method-icon neutral-icon">W</span><h3>WIN / LOSE</h3><p>WIN means root for that team to win. LOSE means root for that team to lose.</p></article>
+          <article class="method-card"><span class="method-icon neutral-icon">—</span><h3>No impact / no clear edge</h3><p>Games in the other conference do not affect that team's playoff qualification. If two rivals have nearly equal bubble pressure, the result has no clear rooting edge.</p></article>
+        </div>
+        <article class="method-detail">
+          <h3>How the recommendation engine works</h3>
+          <ol>
+            <li>It separates the Eastern and Western Conference races.</li>
+            <li>It projects points using each team's current points-per-game rate over its remaining regular-season games.</li>
+            <li>It identifies the projected division top-three and the two projected wild-card positions.</li>
+            <li>Teams closest to the relevant playoff cutoff receive the greatest bubble-pressure score.</li>
+            <li>When two conference rivals play, it generally prefers the less threatening team to take the points from the team putting more pressure on your club.</li>
+            <li>If Seattle or Detroit is playing, its own column favors its team winning.</li>
+          </ol>
+          <p class="caution">Important: this is a transparent standings-based rooting guide, not a full probability model. It does not claim to know the future, account for injuries, or calculate exact playoff odds. NHL tiebreakers and schedule strength can change the precise value of a result.</p>
+        </article>
+        <article class="method-detail"><h3>Data source & refresh</h3><p>Standings, scores and schedules come from the NHL's public web data endpoints through a browser-accessible relay. Data refreshes when you open the app and when you tap refresh. The app caches the last successful data locally so the interface can still show the last loaded snapshot offline.</p><p class="source-link"><a href="https://github.com/pseudo-r/Public-NHL-API" target="_blank" rel="noopener">NHL API endpoint reference ↗</a> <span>·</span> <a href="https://www.nhl.com/standings" target="_blank" rel="noopener">Official NHL standings ↗</a></p></article>
+      </section>
+
+      <footer class="footer"><span>MY STANLEY CUP TRACKER</span><span id="lastUpdated">Waiting for data</span><span>Built for Kraken teal & Red Wings red.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
